@@ -1,0 +1,192 @@
+<ion-content [fullscreen]="true" class="game-root">
+  
+  <!-- ═══════════════════════════ HOME SCREEN ═══════════════════════════ -->
+  <div class="screen home-screen" *ngIf="phase === 'home'">
+    <div class="select-card">
+      <div class="logo-area">
+        <img src="assets/icon.png" alt="Link Match Logo" class="logo-img">
+        <h1>LINK<span>
+          MATCH</span></h1>
+        <p class="subtitle">Ready to test your memory?</p>
+      </div>
+
+      <div class="menu-actions">
+        <button class="menu-btn primary" (click)="startCurrentLevel()">
+          <ion-icon name="play"></ion-icon>
+          PLAY
+        </button>
+        <button class="menu-btn secondary" (click)="showSelect()">
+          <ion-icon name="list"></ion-icon>
+          LEVEL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ LEVEL SELECT ═══════════════════════════ -->
+  <div class="screen select-screen" *ngIf="phase === 'select'">
+    <div class="select-card">
+      <div class="logo-area">
+        <h1>LINK<span>
+          MATCH</span></h1>
+        <p class="subtitle">Connect matching numbers to clear the board!</p>
+      </div>
+
+      <div class="level-grid">
+        <button
+          *ngFor="let cfg of levelConfigs; let i = index"
+          class="level-btn"
+          [class.last-level]="i === 4"
+          [class.is-locked]="!isLevelUnlocked(i + 1)"
+          [disabled]="!isLevelUnlocked(i + 1)"
+          (click)="selectLevel(i + 1)"
+        >
+          <span class="lvl-number">LVL {{ i + 1 }}</span>
+          <span class="lvl-grid">{{ cfg.label }}</span>
+          <div class="lvl-stars" *ngIf="isLevelUnlocked(i + 1)">
+            <ion-icon name="star" *ngFor="let s of [].constructor(i + 1)"></ion-icon>
+          </div>
+          <div class="lvl-lock" *ngIf="!isLevelUnlocked(i + 1)">
+            <ion-icon name="lock-closed"></ion-icon>
+          </div>
+          <span class="lvl-time" *ngIf="isLevelUnlocked(i + 1)">⏱ {{ cfg.time }}s · 👁 {{ cfg.peeks }}x</span>
+          <span class="lvl-time" *ngIf="!isLevelUnlocked(i + 1)">Locked</span>
+        </button>
+      </div>
+
+      <button class="back-link-btn" (click)="showHome()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        BACK TO MENU
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ GAME SCREEN ════════════════════════════ -->
+  <div class="screen game-screen" *ngIf="phase === 'preview' || phase === 'playing'">
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <button class="back-btn" (click)="backToSelect()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+
+      <div class="stat-chip">
+        <span class="s-label">LVL</span>
+        <span class="s-val">{{ level }}</span>
+      </div>
+
+      <div class="stat-chip timer-chip" [class.danger]="timeLeft < 10">
+        <ion-icon name="time-outline"></ion-icon>
+        <span class="s-val">{{ timeLeft }}s</span>
+      </div>
+
+      <div class="stat-chip">
+        <span class="s-label">PTS</span>
+        <span class="s-val">{{ score }}</span>
+      </div>
+    </div>
+
+    <!-- Board -->
+    <div class="board-wrapper">
+      <canvas #canvas class="line-canvas"></canvas>
+
+      <div
+        class="cards-grid"
+        [style.grid-template-columns]="'repeat(' + cols + ', 1fr)'"
+      >
+        <div
+          *ngFor="let card of cards; trackBy: trackCard"
+          class="card-item"
+          [class.is-preview]="(phase === 'preview' && previewCountdown > 0) || isPeeking"
+          [class.is-matched]="card.isMatched"
+          [class.is-selected]="card.isSelected && !isPeeking"
+          [attr.data-r]="card.row"
+          [attr.data-c]="card.col"
+          (click)="onCardTap(card)"
+        >
+          <div class="card-inner">
+            <div class="card-face front">
+              <span class="card-emoji">{{ card.icon }}</span>
+            </div>
+            <div class="card-face back">
+              <ion-icon name="help-circle-outline"></ion-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="action-footer">
+      <button
+        class="peek-btn"
+        [disabled]="peeksLeft <= 0 || phase !== 'playing'"
+        (click)="peek()"
+      >
+        <ion-icon name="eye-outline"></ion-icon>
+        <span>PEEK  ({{ peeksLeft }})</span>
+      </button>
+    </div>
+
+    <!-- Preview overlay -->
+    <div class="overlay preview-overlay" *ngIf="phase === 'preview'">
+      <div class="overlay-card">
+        <div class="countdown-badge">{{ previewCountdown }}</div>
+        <h2>Memorize!</h2>
+        <p>Game starting soon…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ LEVEL COMPLETE ══════════════════════════ -->
+  <div class="screen result-screen win" *ngIf="phase === 'levelComplete'">
+    <div class="result-card">
+      <div class="result-icon">🎉</div>
+      <h2>Level {{ level }} Clear!</h2>
+      <div class="score-display">
+        <span class="score-num">{{ score | number }}</span>
+        <span class="score-label">PTS</span>
+      </div>
+
+      <div class="score-summary">
+        <div class="summary-item">
+          <span class="s-lab">Time Bonus</span>
+          <span class="s-val">+{{ timeBonus | number }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="s-lab">Accuracy</span>
+          <span class="s-val">{{ accuracy }}%</span>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="res-btn primary" *ngIf="level < 5" (click)="nextLevel()">
+          <ion-icon name="arrow-forward-outline"></ion-icon> Next Level
+        </button>
+        <button class="res-btn primary" *ngIf="level === 5" (click)="backToSelect()">
+          <ion-icon name="trophy-outline"></ion-icon> All Done!
+        </button>
+        <button class="res-btn secondary" (click)="retry()">
+          <ion-icon name="refresh-outline"></ion-icon> Retry
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ GAME OVER ══════════════════════════════ -->
+  <div class="screen result-screen lose" *ngIf="phase === 'gameOver'">
+    <div class="result-card">
+      <div class="result-icon">⏰</div>
+      <h2>Time's Up!</h2>
+      <p class="go-sub">Level {{ level }} · {{ score }} pts</p>
+      <div class="result-actions">
+        <button class="res-btn primary" (click)="retry()">
+          <ion-icon name="refresh-outline"></ion-icon> Try Again
+        </button>
+        <button class="res-btn secondary" (click)="backToSelect()">
+          <ion-icon name="home-outline"></ion-icon> Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+</ion-content>

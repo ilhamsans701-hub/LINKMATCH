@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Match Game - Edukasi</title>
+
+  <base href="/" />
+
+  <meta name="color-scheme" content="light dark" />
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-tap-highlight" content="no" />
+
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0d0f1a">
+
+  <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+
+  <!-- add to homescreen for ios -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <style>
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      background-color: #0d0f1a !important;
+      overflow: hidden !important;
+    }
+    #splash {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      background: #0d0f1a !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999999 !important;
+      transition: opacity 0.5s ease-out, visibility 0.5s;
+    }
+    .splash-logo {
+      width: 150px;
+      height: 150px;
+      margin-bottom: 24px;
+      filter: drop-shadow(0 0 15px rgba(129, 140, 248, 0.25));
+      animation: splash-float 3s ease-in-out infinite;
+    }
+    .splash-title {
+      font-family: 'Nunito', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #e0e7ff;
+      letter-spacing: 2px;
+    }
+    .splash-title span { color: #818cf8; }
+    .progress-container {
+      width: 240px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      margin-top: 32px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #818cf8);
+      box-shadow: 0 0 10px rgba(129, 140, 248, 0.5);
+      border-radius: 10px;
+      transition: width 0.3s ease-out;
+    }
+    .progress-text {
+      margin-top: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 1px;
+    }
+    @keyframes splash-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    body.app-ready #splash {
+      opacity: 0;
+      visibility: hidden;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="splash">
+    <img src="assets/icon.png" class="splash-logo" alt="Logo">
+    <div class="splash-title">LINK<span>MATCH</span></div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="progress-text" id="progress-text">0%</div>
+  </div>
+  <script>
+    (function() {
+      var bar = document.getElementById('progress-bar');
+      var text = document.getElementById('progress-text');
+      var progress = 0;
+      var interval = setInterval(function() {
+        progress += Math.random() * 15;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(interval);
+        }
+        bar.style.width = progress + '%';
+        text.innerText = Math.floor(progress) + '%';
+      }, 150);
+    })();
+  </script>
+  <app-root></app-root>
+</body>
+
+</html>

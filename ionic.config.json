@@ -1,0 +1,7 @@
+{
+  "name": "MATCH",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
